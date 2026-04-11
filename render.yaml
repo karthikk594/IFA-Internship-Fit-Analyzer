@@ -1,0 +1,16 @@
+# render.yaml — deploy to Render.com with one click
+services:
+  - type: web
+    name: internship-fit-analyzer
+    env: python
+    buildCommand: |
+      pip install -r requirements.txt
+      python -m spacy download en_core_web_sm
+      python -c "import nltk; nltk.download('stopwords', quiet=True)"
+      python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: starter          # upgrade to 'standard' for faster BERT inference
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+ 

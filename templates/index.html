@@ -1,0 +1,1029 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Internship Fit Analyzer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* Reset & Base */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --ink:      #1a1a2e;
+      --ink-soft: #4a4a6a;
+      --ink-pale: #8888aa;
+      --paper:    #faf9f6;
+      --paper-2:  #f2f0eb;
+      --paper-3:  #e8e4dc;
+      --accent:   #2d5a8e;
+      --accent-2: #1a3a5c;
+      --gold:     #c8a84b;
+      --green:    #2a7a4b;
+      --amber:    #b8760a;
+      --red:      #a83232;
+      --border:   #d8d4cc;
+      --shadow:   0 2px 12px rgba(26,26,46,.08);
+      --shadow-lg:0 8px 32px rgba(26,26,46,.12);
+      --radius:   6px;
+      --transition: .2s ease;
+    }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+ 
+    /*Header*/
+    header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid var(--gold);
+    }
+ 
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+ 
+    .header-logo {
+      width: 32px; height: 32px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-family: 'Lora', serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+ 
+    .header-title {
+      font-family: 'Lora', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+ 
+    .header-sub {
+      font-size: .75rem;
+      color: var(--gold);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+ 
+    .version-badge {
+      background: rgba(200,168,75,.15);
+      color: var(--gold);
+      border: 1px solid rgba(200,168,75,.3);
+      font-size: .7rem;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      letter-spacing: .06em;
+    }
+ 
+    /*Layout  */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+ 
+    /* ── Form Card */
+    .form-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+ 
+    .form-card h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--paper-3);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+ 
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+ 
+    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+ 
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+ 
+    label {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+ 
+    .file-upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--paper);
+      position: relative;
+    }
+ 
+    .file-upload-area:hover,
+    .file-upload-area.drag-over {
+      border-color: var(--accent);
+      background: #f0f4f9;
+    }
+ 
+    .file-upload-area input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+    }
+ 
+    .upload-icon {
+      font-size: 2rem;
+      margin-bottom: .5rem;
+      display: block;
+    }
+ 
+    .upload-text { color: var(--ink-soft); font-size: .9rem; }
+    .upload-text strong { color: var(--accent); }
+    .file-name {
+      margin-top: .5rem;
+      font-size: .85rem;
+      color: var(--green);
+      font-weight: 500;
+    }
+ 
+    textarea {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: .9rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .75rem 1rem;
+      resize: vertical;
+      min-height: 160px;
+      transition: var(--transition);
+      line-height: 1.6;
+    }
+ 
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(45,90,142,.1);
+    }
+ 
+    textarea::placeholder { color: var(--ink-pale); }
+ 
+    .btn-analyze {
+      width: 100%;
+      margin-top: 1.5rem;
+      background: var(--ink);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: .9rem 2rem;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+ 
+    .btn-analyze:hover:not(:disabled) {
+      background: var(--accent-2);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+ 
+    .btn-analyze:disabled {
+      opacity: .6; cursor: not-allowed;
+    }
+ 
+    /*Loading */
+    .loading-bar {
+      height: 3px;
+      background: var(--paper-3);
+      border-radius: 2px;
+      margin-top: 1rem;
+      overflow: hidden;
+      display: none;
+    }
+ 
+    .loading-bar.active { display: block; }
+ 
+    .loading-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 2px;
+      animation: loadingAnim 1.8s ease-in-out infinite;
+      width: 40%;
+    }
+ 
+    @keyframes loadingAnim {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
+ 
+    .loading-msg {
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: .85rem;
+      margin-top: .75rem;
+      display: none;
+    }
+ 
+    .loading-msg.active { display: block; }
+ 
+    /*Results*/
+    #results { display: none; animation: fadeUp .4s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+ 
+    /* Score Banner */
+    .score-banner {
+      background: var(--ink);
+      color: white;
+      border-radius: var(--radius);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+ 
+    .score-main { display: flex; flex-direction: column; }
+ 
+    .score-number {
+      font-family: 'Lora', serif;
+      font-size: 4rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold);
+    }
+ 
+    .score-label {
+      font-size: .8rem;
+      color: rgba(255,255,255,.5);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-top: .25rem;
+    }
+ 
+    .verdict-badge {
+      font-family: 'Lora', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      padding: .6rem 1.4rem;
+      border-radius: 4px;
+      border: 2px solid;
+    }
+ 
+    .verdict-excellent { color: #4ade80; border-color: #4ade80; background: rgba(74,222,128,.1); }
+    .verdict-good      { color: #fbbf24; border-color: #fbbf24; background: rgba(251,191,36,.1); }
+    .verdict-moderate  { color: #fb923c; border-color: #fb923c; background: rgba(251,146,60,.1); }
+    .verdict-low       { color: #f87171; border-color: #f87171; background: rgba(248,113,113,.1); }
+ 
+    /* Section Card */
+    .section-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+ 
+    .section-header {
+      background: var(--paper-2);
+      padding: .9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+ 
+    .section-header h3 {
+      font-family: 'Lora', serif;
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--ink);
+      flex: 1;
+    }
+ 
+    .section-header .chevron {
+      color: var(--ink-pale);
+      font-size: .8rem;
+      transition: transform .2s;
+    }
+ 
+    .section-header.collapsed .chevron { transform: rotate(-90deg); }
+    .section-body { padding: 1.25rem 1.5rem; }
+    .section-body.hidden { display: none; }
+ 
+    /* Score Breakdown Bars */
+    .score-breakdown { display: flex; flex-direction: column; gap: .9rem; }
+ 
+    .score-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 52px;
+      align-items: center;
+      gap: .75rem;
+    }
+ 
+    .score-row-label {
+      font-size: .82rem;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+ 
+    .bar-track {
+      height: 8px;
+      background: var(--paper-3);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+ 
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--accent);
+      transition: width .8s cubic-bezier(.4,0,.2,1);
+    }
+ 
+    .bar-fill.gold   { background: var(--gold); }
+    .bar-fill.green  { background: #2a9d5c; }
+    .bar-fill.amber  { background: var(--amber); }
+ 
+    .score-row-val {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+ 
+    /* Contact Grid */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: .75rem;
+    }
+ 
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      padding: .75rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--paper);
+    }
+ 
+    .contact-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .1rem; }
+ 
+    .contact-content { min-width: 0; }
+ 
+    .contact-field {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--ink-pale);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+ 
+    .contact-value {
+      font-size: .85rem;
+      color: var(--ink);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+ 
+    .contact-value a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+ 
+    .contact-value a:hover { text-decoration: underline; }
+ 
+    .contact-item.status-found   { border-color: rgba(42,122,75,.25);  background: rgba(42,122,75,.04); }
+    .contact-item.status-partial { border-color: rgba(184,118,10,.3);  background: rgba(184,118,10,.05); }
+    .contact-item.status-missing { border-color: rgba(168,50,50,.25);  background: rgba(168,50,50,.04); }
+    .contact-item.status-optional{ border-color: var(--border); }
+ 
+    .status-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: .3rem;
+      vertical-align: middle;
+    }
+    .dot-found   { background: var(--green); }
+    .dot-partial { background: var(--amber); }
+    .dot-missing { background: var(--red); }
+    .dot-optional{ background: var(--ink-pale); }
+ 
+    /* Experience */
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+ 
+    @media (max-width: 500px) { .exp-grid { grid-template-columns: 1fr; } }
+ 
+    .exp-stat {
+      padding: 1rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+ 
+    .exp-stat-label {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--ink-pale);
+      margin-bottom: .3rem;
+    }
+ 
+    .exp-stat-value {
+      font-family: 'Lora', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+ 
+    .exp-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .3rem .7rem;
+      border-radius: 3px;
+      font-size: .78rem;
+      font-weight: 500;
+      margin-right: .5rem;
+      margin-top: .5rem;
+    }
+ 
+    .exp-flag.yes { background: rgba(42,122,75,.1);  color: var(--green); border: 1px solid rgba(42,122,75,.2); }
+    .exp-flag.no  { background: rgba(168,50,50,.08); color: var(--red);   border: 1px solid rgba(168,50,50,.2); }
+ 
+    /* Skills */
+    .skill-groups { display: flex; flex-direction: column; gap: 1rem; }
+ 
+    .skill-group-label {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--ink-pale);
+      margin-bottom: .45rem;
+    }
+ 
+    .skill-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+ 
+    .skill-tag {
+      display: inline-block;
+      padding: .25rem .65rem;
+      border-radius: 3px;
+      font-size: .78rem;
+      font-weight: 500;
+    }
+ 
+    .tag-matched  { background: rgba(42,122,75,.1);  color: var(--green); border: 1px solid rgba(42,122,75,.25); }
+    .tag-missing  { background: rgba(168,50,50,.08); color: var(--red);   border: 1px solid rgba(168,50,50,.2); }
+    .tag-resume   { background: var(--paper-2);      color: var(--ink-soft); border: 1px solid var(--border); }
+    .tag-none     { color: var(--ink-pale); font-style: italic; font-size: .82rem; }
+ 
+    .skill-rate-badge {
+      display: inline-block;
+      font-family: 'Lora', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: .5rem;
+    }
+ 
+    /* Suggestions */
+    .suggestions-list { display: flex; flex-direction: column; gap: .5rem; }
+ 
+    .suggestion-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      padding: .65rem .9rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: .88rem;
+      color: var(--ink-soft);
+    }
+ 
+    .suggestion-item::before {
+      content: '→';
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+ 
+    /* No suggestions */
+    .no-suggestions {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--green);
+      font-weight: 500;
+    }
+ 
+    /* Error */
+    .error-box {
+      background: rgba(168,50,50,.07);
+      border: 1px solid rgba(168,50,50,.3);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      color: var(--red);
+      font-size: .9rem;
+      display: none;
+      margin-top: 1rem;
+    }
+ 
+    .error-box.active { display: block; }
+ 
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--ink-pale);
+      font-size: .78rem;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+ 
+    /* Profile completeness bar */
+    .completeness-wrap { margin-top: 1rem; }
+    .completeness-label {
+      display: flex; justify-content: space-between;
+      font-size: .78rem; color: var(--ink-soft); margin-bottom: .4rem;
+    }
+    .completeness-track {
+      height: 10px; background: var(--paper-3);
+      border-radius: 5px; overflow: hidden;
+    }
+    .completeness-fill {
+      height: 100%; border-radius: 5px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 1s ease;
+    }
+ 
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--paper-2); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+ 
+<!--- Header -->
+<header>
+  <div class="header-brand">
+    <div class="header-logo">IFA</div>
+    <div>
+      <div class="header-title">Internship Fit Analyzer</div>
+      <div class="header-sub">Resume Intelligence</div>
+    </div>
+  </div>
+  <div class="version-badge">v4.0</div>
+</header>
+ 
+<!--  Main  -->
+<main class="container">
+ 
+  <!-- Form -->
+  <div class="form-card">
+    <h2>📄 Analyze Your Resume</h2>
+ 
+    <div class="form-row">
+      <!-- Resume Upload -->
+      <div class="form-group">
+        <label>Resume (PDF)</label>
+        <div class="file-upload-area" id="uploadArea">
+          <input type="file" id="resumeFile" accept=".pdf" />
+          <span class="upload-icon">📎</span>
+          <div class="upload-text">
+            <strong>Click to upload</strong> or drag & drop
+          </div>
+          <div class="upload-text" style="font-size:.78rem;color:var(--ink-pale);margin-top:.25rem">PDF only</div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+      </div>
+ 
+      <!-- Job Description -->
+      <div class="form-group">
+        <label>Job Description</label>
+        <textarea
+          id="jobDescription"
+          placeholder="Paste the full internship / job description here …"
+        ></textarea>
+      </div>
+    </div>
+ 
+    <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">
+      <span id="btnText">⚡ Analyze Fit</span>
+    </button>
+ 
+    <div class="loading-bar" id="loadingBar"><div class="loading-bar-fill"></div></div>
+    <div class="loading-msg" id="loadingMsg">Analyzing resume — this may take 20–30 seconds on first run …</div>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+ 
+  <!-- Results -->
+  <div id="results">
+ 
+    <!-- Score Banner -->
+    <div class="score-banner">
+      <div class="score-main">
+        <div class="score-number" id="finalScore">—</div>
+        <div class="score-label">Final Fit Score</div>
+      </div>
+      <div class="verdict-badge" id="verdictBadge">—</div>
+    </div>
+ 
+    <!-- Score Breakdown -->
+    <div class="section-card">
+      <div class="section-header" onclick="toggle(this)">
+        <h3>📊 Score Breakdown</h3>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="score-breakdown" id="scoreBreakdown"></div>
+      </div>
+    </div>
+ 
+    <!-- Contact & Profile Links -->
+    <div class="section-card">
+      <div class="section-header" onclick="toggle(this)">
+        <h3>🔗 Contact & Profile Links</h3>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="contact-grid" id="contactGrid"></div>
+        <div class="completeness-wrap">
+          <div class="completeness-label">
+            <span>Profile Completeness</span>
+            <span id="completenessVal">—</span>
+          </div>
+          <div class="completeness-track">
+            <div class="completeness-fill" id="completenessFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Experience -->
+    <div class="section-card">
+      <div class="section-header" onclick="toggle(this)">
+        <h3>📅 Experience Analysis</h3>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="section-body" id="experienceBody"></div>
+    </div>
+ 
+    <!-- Skills -->
+    <div class="section-card">
+      <div class="section-header" onclick="toggle(this)">
+        <h3>🛠️ Skill Analysis</h3>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="skill-groups" id="skillGroups"></div>
+      </div>
+    </div>
+ 
+    <!-- Suggestions -->
+    <div class="section-card">
+      <div class="section-header" onclick="toggle(this)">
+        <h3>💡 Improvement Suggestions</h3>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="section-body">
+        <div id="suggestionsList"></div>
+      </div>
+    </div>
+ 
+  </div><!-- /results -->
+ 
+</main>
+ 
+<footer>
+  Internship Fit Analyzer v4.0 &nbsp;·&nbsp; Powered by BERT &amp; TF-IDF &nbsp;·&nbsp; Built with FastAPI
+</footer>
+ 
+<script>
+  // ── File upload UX ──────────────────────────────────
+  const uploadArea = document.getElementById('uploadArea');
+  const fileInput  = document.getElementById('resumeFile');
+  const fileName   = document.getElementById('fileName');
+ 
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) {
+      fileName.textContent = '✓ ' + fileInput.files[0].name;
+    }
+  });
+ 
+  uploadArea.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+  });
+ 
+  uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+ 
+  uploadArea.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+      fileName.textContent = '✓ ' + file.name;
+    }
+  });
+ 
+  // ── Collapsible sections ────────────────────────────
+  function toggle(header) {
+    header.classList.toggle('collapsed');
+    header.nextElementSibling.classList.toggle('hidden');
+  }
+ 
+  // ── Analyze ─────────────────────────────────────────
+  async function analyze() {
+    const file = fileInput.files[0];
+    const jd   = document.getElementById('jobDescription').value.trim();
+    const err  = document.getElementById('errorBox');
+ 
+    err.classList.remove('active');
+ 
+    if (!file) { showError('Please upload a PDF resume.'); return; }
+    if (!jd)   { showError('Please paste a job description.'); return; }
+ 
+    setLoading(true);
+ 
+    const form = new FormData();
+    form.append('resume', file);
+    form.append('job_description', jd);
+ 
+    try {
+      const res  = await fetch('/analyze', { method: 'POST', body: form });
+      const data = await res.json();
+ 
+      if (!res.ok) {
+        showError(data.detail || 'Analysis failed.');
+        setLoading(false);
+        return;
+      }
+ 
+      renderResults(data);
+    } catch (e) {
+      showError('Could not reach the server. Is it running?');
+    }
+ 
+    setLoading(false);
+  }
+ 
+  function showError(msg) {
+    const el = document.getElementById('errorBox');
+    el.textContent = '⚠️  ' + msg;
+    el.classList.add('active');
+  }
+ 
+  function setLoading(on) {
+    const btn  = document.getElementById('analyzeBtn');
+    const bar  = document.getElementById('loadingBar');
+    const msg  = document.getElementById('loadingMsg');
+    const text = document.getElementById('btnText');
+    btn.disabled = on;
+    text.textContent = on ? '⏳ Analyzing …' : '⚡ Analyze Fit';
+    bar.classList.toggle('active', on);
+    msg.classList.toggle('active', on);
+  }
+ 
+  // ── Render 
+  function renderResults(d) {
+    // Score banner
+    document.getElementById('finalScore').textContent = d.final_score + '%';
+ 
+    const vBadge = document.getElementById('verdictBadge');
+    vBadge.textContent = d.verdict;
+    const cls = {
+      'Excellent Fit':'verdict-excellent',
+      'Good Fit':'verdict-good',
+      'Moderate Fit':'verdict-moderate',
+      'Low Fit':'verdict-low'
+    }[d.verdict] || 'verdict-low';
+    vBadge.className = 'verdict-badge ' + cls;
+ 
+    // Score breakdown
+    const breakdown = [
+      { label: 'BERT Semantic',    val: d.scores.bert,        color: '',      weight: '42%' },
+      { label: 'Skill Match',      val: d.scores.skill_match, color: 'green', weight: '28%' },
+      { label: 'TF-IDF Keywords',  val: d.scores.tfidf,       color: 'amber', weight: '10%' },
+      { label: 'Experience Fit',   val: d.scores.experience,  color: '',      weight: '12%' },
+      { label: 'Profile Complete', val: d.scores.profile,     color: 'gold',  weight: '8%'  },
+    ];
+ 
+    document.getElementById('scoreBreakdown').innerHTML = breakdown.map(b => `
+      <div class="score-row">
+        <div class="score-row-label">${b.label} <span style="color:var(--ink-pale);font-size:.7rem">(${b.weight})</span></div>
+        <div class="bar-track">
+          <div class="bar-fill ${b.color}" style="width:${b.val}%"></div>
+        </div>
+        <div class="score-row-val">${b.val}%</div>
+      </div>
+    `).join('');
+ 
+    // Contact details
+    const contactIcons = {
+      name:'👤', email:'✉️', phone:'📞',
+      linkedin:'💼', github:'🐙', git:'🔧',
+      portfolio:'🌐', location:'📍', education:'🎓'
+    };
+ 
+    const contactLabels = {
+      name:'Name', email:'Email', phone:'Phone',
+      linkedin:'LinkedIn', github:'GitHub', git:'Git',
+      portfolio:'Portfolio', location:'Location', education:'Education'
+    };
+ 
+    const dotMap = { found:'dot-found', partial:'dot-partial', missing:'dot-missing', optional:'dot-optional' };
+ 
+    document.getElementById('contactGrid').innerHTML =
+      Object.entries(d.contact).map(([key, info]) => {
+        const icon    = contactIcons[key] || '•';
+        const label   = contactLabels[key] || key;
+        const status  = info.status || 'missing';
+        const dot     = dotMap[status] || 'dot-optional';
+        let   valHtml = '';
+ 
+        if (info.value && info.value !== 'mentioned') {
+          if ((key === 'linkedin' || key === 'github') && info.value.startsWith('https://')) {
+            valHtml = `<a href="${info.value}" target="_blank">${info.value.replace('https://','')}</a>`;
+          } else {
+            valHtml = info.value;
+          }
+        } else if (!info.found) {
+          valHtml = `<span style="color:var(--red);font-style:italic">Not found</span>`;
+        } else {
+          valHtml = `<span style="color:var(--amber);font-style:italic">Mentioned (no URL)</span>`;
+        }
+ 
+        return `
+          <div class="contact-item status-${status}">
+            <div class="contact-icon">${icon}</div>
+            <div class="contact-content">
+              <div class="contact-field">
+                <span class="status-dot ${dot}"></span>${label}
+              </div>
+              <div class="contact-value">${valHtml}</div>
+              ${info.note ? `<div style="font-size:.72rem;color:var(--amber);margin-top:.15rem">${info.note}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+ 
+    const profilePct = d.scores.profile;
+    document.getElementById('completenessVal').textContent = profilePct + '%';
+    setTimeout(() => {
+      document.getElementById('completenessFill').style.width = profilePct + '%';
+    }, 200);
+ 
+    // Experience
+    const exp = d.experience;
+    document.getElementById('experienceBody').innerHTML = `
+      <div class="exp-grid">
+        <div class="exp-stat">
+          <div class="exp-stat-label">Total Experience</div>
+          <div class="exp-stat-value">${exp.years}y ${exp.months}m</div>
+        </div>
+        <div class="exp-stat">
+          <div class="exp-stat-label">Suitability Level</div>
+          <div class="exp-stat-value" style="font-size:.95rem">${exp.label}</div>
+        </div>
+      </div>
+      <div>
+        <span class="exp-flag ${exp.has_internship ? 'yes' : 'no'}">
+          ${exp.has_internship ? '✓' : '✗'} Prior Internship
+        </span>
+        <span class="exp-flag ${exp.has_projects ? 'yes' : 'no'}">
+          ${exp.has_projects ? '✓' : '✗'} Projects Listed
+        </span>
+      </div>
+      ${exp.entries.length ? `
+        <div style="margin-top:1rem">
+          <div class="skill-group-label">Detected Date Ranges</div>
+          <div class="skill-tags">
+            ${exp.entries.map(e => `<span class="skill-tag tag-resume">${e}</span>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+ 
+    // Skills
+    const sk = d.skills;
+    document.getElementById('skillGroups').innerHTML = `
+      <div>
+        <div class="skill-rate-badge">${sk.match_rate}%</div>
+        <div class="skill-group-label" style="margin-bottom:0">
+          Match Rate — ${sk.matched.length} of ${sk.required.length} required skills found
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-label">✅ Matched Skills</div>
+        <div class="skill-tags">
+          ${sk.matched.length
+            ? sk.matched.map(s => `<span class="skill-tag tag-matched">${s}</span>`).join('')
+            : '<span class="tag-none">None matched</span>'}
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-label">❌ Missing Skills</div>
+        <div class="skill-tags">
+          ${sk.missing.length
+            ? sk.missing.map(s => `<span class="skill-tag tag-missing">${s}</span>`).join('')
+            : '<span class="tag-none">All required skills matched 🎉</span>'}
+        </div>
+      </div>
+      <div>
+        <div class="skill-group-label">📋 Your Skills (detected)</div>
+        <div class="skill-tags">
+          ${sk.resume.length
+            ? sk.resume.map(s => `<span class="skill-tag tag-resume">${s}</span>`).join('')
+            : '<span class="tag-none">None detected</span>'}
+        </div>
+      </div>
+    `;
+ 
+    // Suggestions
+    const sugg = d.suggestions;
+    document.getElementById('suggestionsList').innerHTML = sugg.length
+      ? `<div class="suggestions-list">${sugg.map(s => `<div class="suggestion-item">${s}</div>`).join('')}</div>`
+      : `<div class="no-suggestions">🌟 No major issues — your resume looks great for this role!</div>`;
+ 
+    // Show results
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+ 
+    // Animate bars after render
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(el => {
+        const w = el.style.width;
+        el.style.width = '0%';
+        setTimeout(() => el.style.width = w, 50);
+      });
+    }, 100);
+  }
+</script>
+</body>
+</html>
